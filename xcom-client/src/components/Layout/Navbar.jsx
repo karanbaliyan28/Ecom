@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,20 +12,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ShoppingBag, User, LogOut, Menu, X } from "lucide-react";
+import { toast } from "sonner";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
 
 // Assuming you have these components from your ProfilePage
 import CartSidebar from "../customer/CartSidebar";
 import WishlistSidebar from "../customer/WishlistSidebar";
+import useStore from "../../store/useStore";
 
-export function Navbar({ cartWishlistData }) {
-  const [currentUser, setCurrentUser] = useState(null);
+export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
-  // Destructure props from the layout
+  // Get data from Zustand store
   const {
     cart,
     wishlist,
+    user,
     getCartItemCount,
     getCartTotal,
     updateCartQuantity,
@@ -34,26 +37,34 @@ export function Navbar({ cartWishlistData }) {
     addToCart,
     removeFromWishlist,
     actionLoading,
-  } = cartWishlistData;
+    logout,
+    setUser,
+  } = useStore();
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("currentUser"));
-    if (user) {
-      setCurrentUser(user);
+    const userData = JSON.parse(localStorage.getItem("currentUser"));
+    if (userData && !user) {
+      setUser(userData);
     }
     const handleStorageChange = () => {
-      const user = JSON.parse(localStorage.getItem("currentUser"));
-      setCurrentUser(user);
+      const userData = JSON.parse(localStorage.getItem("currentUser"));
+      setUser(userData);
     };
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
+  }, [user, setUser]);
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    localStorage.removeItem("token");
-    setCurrentUser(null);
-    navigate("/login");
+    try {
+      localStorage.removeItem("currentUser");
+      localStorage.removeItem("token");
+      logout(); // Clear store
+      toast.success('Logged out successfully');
+      navigate("/login");
+    } catch (err) {
+      console.error('Error during logout:', err);
+      toast.error('Error during logout');
+    }
   };
 
   const getNavLinkClass = ({ isActive }) =>
@@ -68,17 +79,25 @@ export function Navbar({ cartWishlistData }) {
           {/* Mobile Menu Trigger (Hamburger Icon) */}
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-6 w-6 text-white" />
-                </Button>
-              </SheetTrigger>
+          <SheetTrigger asChild>
+            <Button 
+              variant="ghost" 
+              size="icon"
+              className="text-slate-300 hover:text-white hover:bg-slate-800"
+            >
+              <Menu className="h-6 w-6" />
+            </Button>
+          </SheetTrigger>
               <SheetContent
                 side="left"
                 className="bg-slate-900 border-slate-800 text-white"
+                aria-describedby={undefined}
               >
+                <VisuallyHidden>
+                  <SheetTitle>Navigation Menu</SheetTitle>
+                </VisuallyHidden>
                 <div className="flex flex-col h-full">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                  <div className="flex items-center border-b border-slate-800 pb-4">
                     <NavLink
                       to="/"
                       className="flex items-center gap-2"
@@ -87,16 +106,9 @@ export function Navbar({ cartWishlistData }) {
                       <ShoppingBag className="h-7 w-7 text-purple-500" />
                       <span className="text-xl font-bold">XCom</span>
                     </NavLink>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      <X className="h-6 w-6" />
-                    </Button>
                   </div>
                   <div className="flex flex-col space-y-4 mt-6">
-                    {currentUser?.role === "admin" && (
+                    {user?.role === "admin" && (
                       <NavLink
                         to="/admin"
                         className={getNavLinkClass}
@@ -105,7 +117,7 @@ export function Navbar({ cartWishlistData }) {
                         Dashboard
                       </NavLink>
                     )}
-                    {currentUser?.role === "user" && (
+                    {user?.role === "user" && (
                       <NavLink
                         to="/profile"
                         className={getNavLinkClass}
@@ -123,7 +135,7 @@ export function Navbar({ cartWishlistData }) {
           {/* Logo and Brand (Desktop) */}
           <div className="flex items-center">
             <NavLink
-              to={currentUser?.role === "admin" ? "/admin" : "/profile"}
+              to={user?.role === "admin" ? "/admin" : "/profile"}
               className="flex-shrink-0 flex items-center gap-2"
             >
               <ShoppingBag className="h-7 w-7 text-purple-500" />
@@ -135,12 +147,12 @@ export function Navbar({ cartWishlistData }) {
 
           {/* Desktop Navigation Links */}
           <div className="hidden md:flex md:items-center md:space-x-8">
-            {currentUser?.role === "admin" && (
+            {user?.role === "admin" && (
               <NavLink to="/admin" className={getNavLinkClass}>
                 Dashboard
               </NavLink>
             )}
-            {currentUser?.role === "user" && (
+            {user?.role === "user" && (
               <NavLink to="/profile" className={getNavLinkClass}>
                 Products
               </NavLink>
@@ -149,7 +161,7 @@ export function Navbar({ cartWishlistData }) {
 
           {/* Right side icons */}
           <div className="flex items-center gap-2">
-            {currentUser?.role === "user" && (
+            {user?.role === "user" && (
               <>
                 <WishlistSidebar
                   wishlist={wishlist}
@@ -168,7 +180,7 @@ export function Navbar({ cartWishlistData }) {
                 />
               </>
             )}
-            {currentUser ? (
+            {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -178,7 +190,7 @@ export function Navbar({ cartWishlistData }) {
                     <User className="h-5 w-5 text-slate-300" />
                     {/* Display username on medium screens and up */}
                     <span className="hidden md:inline text-sm font-medium text-slate-300">
-                      {currentUser.username}
+                      {user.username}
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -190,10 +202,10 @@ export function Navbar({ cartWishlistData }) {
                   <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none">
-                        {currentUser.username}
+                        {user.username}
                       </p>
                       <p className="text-xs leading-none text-slate-400">
-                        {currentUser.email}
+                        {user.email}
                       </p>
                     </div>
                   </DropdownMenuLabel>

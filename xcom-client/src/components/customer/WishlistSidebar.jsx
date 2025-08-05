@@ -74,20 +74,27 @@ const WishlistSidebar = ({
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" className="relative border-slate-600 text-slate-300 hover:bg-slate-700">
+        <Button 
+          variant="outline" 
+          size="icon"
+          className="relative border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white hover:border-slate-500"
+        >
           <Heart className="h-5 w-5" />
           {wishlistCount > 0 && (
-            <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 text-xs bg-red-600">
+            <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 text-xs bg-red-600 hover:bg-red-700 text-white border-0 flex items-center justify-center">
               {wishlistCount}
             </Badge>
           )}
         </Button>
       </SheetTrigger>
       
-      <SheetContent className="w-96 bg-slate-900 border-slate-700">
-        <SheetHeader>
-          <SheetTitle className="text-white">Wishlist</SheetTitle>
-          <SheetDescription className="text-slate-400">
+      <SheetContent className="w-full sm:w-96 bg-slate-900 border-slate-700 text-white">
+        <SheetHeader className="border-b border-slate-700 pb-4 mb-6">
+          <SheetTitle className="text-white text-lg flex items-center gap-2">
+            <Heart className="h-5 w-5 text-red-400" />
+            Wishlist
+          </SheetTitle>
+          <SheetDescription className="text-slate-300">
             {wishlistCount} {wishlistCount === 1 ? 'item' : 'items'} in your wishlist
           </SheetDescription>
         </SheetHeader>

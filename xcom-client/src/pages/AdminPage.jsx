@@ -14,7 +14,8 @@ import {
 import { Plus, Package, Search } from "lucide-react";
 
 // Import our custom components
-import { useProducts } from "../hooks/useProductsHooks";
+import useStore from "../store/useStore";
+import { toast } from "sonner";
 import LoadingSpinner from "../components/admin/LoadingSpinner";
 import StatsCards from "../components/admin/StatsCards";
 import ProductCard from "../components/admin/ProductCard";
@@ -30,7 +31,7 @@ function AdminPage() {
     updateProduct,
     deleteProduct,
     clearError,
-  } = useProducts();
+  } = useStore();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -46,25 +47,51 @@ function AdminPage() {
 
   // Handle add product
   const handleAddProduct = async (formData) => {
-    const result = await addProduct(formData);
-    if (result.success) {
-      setIsAddDialogOpen(false);
+    try {
+      const result = await addProduct(formData);
+      if (result.success) {
+        toast.success('Product added successfully!');
+        setIsAddDialogOpen(false);
+      } else {
+        toast.error(result.error || 'Failed to add product');
+      }
+    } catch (err) {
+      console.error('Error adding product:', err);
+      toast.error('An unexpected error occurred');
     }
   };
 
   // Handle edit product
   const handleEditProduct = async (formData) => {
-    const result = await updateProduct(selectedProduct._id, formData);
-    if (result.success) {
-      setIsEditDialogOpen(false);
-      setSelectedProduct(null);
+    try {
+      const result = await updateProduct(selectedProduct._id, formData);
+      if (result.success) {
+        toast.success('Product updated successfully!');
+        setIsEditDialogOpen(false);
+        setSelectedProduct(null);
+      } else {
+        toast.error(result.error || 'Failed to update product');
+      }
+    } catch (err) {
+      console.error('Error updating product:', err);
+      toast.error('An unexpected error occurred');
     }
   };
 
   // Handle delete product
   const handleDeleteProduct = async (productId) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
-      await deleteProduct(productId);
+      try {
+        const result = await deleteProduct(productId);
+        if (result.success) {
+          toast.success('Product deleted successfully!');
+        } else {
+          toast.error(result.error || 'Failed to delete product');
+        }
+      } catch (err) {
+        console.error('Error deleting product:', err);
+        toast.error('An unexpected error occurred');
+      }
     }
   };
 

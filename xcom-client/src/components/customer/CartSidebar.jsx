@@ -45,24 +45,24 @@ const CartSidebar = ({
           <Button
             variant="outline"
             size="icon"
-            className="relative border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white"
+            className="relative border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white hover:border-slate-500"
           >
             <ShoppingCart className="h-5 w-5" />
             {itemCount > 0 && (
-              <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center text-xs bg-purple-600 text-white p-0">
+              <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center text-xs bg-purple-600 hover:bg-purple-700 text-white p-0 border-0">
                 {itemCount}
               </Badge>
             )}
           </Button>
         </SheetTrigger>
 
-        <SheetContent className="w-full sm:w-96 bg-slate-900 border-slate-800 text-white flex flex-col p-0">
-          <SheetHeader className="p-6 border-b border-slate-800">
-            <SheetTitle className="flex items-center gap-2">
+        <SheetContent className="w-full sm:w-96 bg-slate-900 border-slate-700 text-white flex flex-col p-0">
+          <SheetHeader className="p-6 border-b border-slate-700 bg-slate-900">
+            <SheetTitle className="flex items-center gap-2 text-white text-lg">
               <ShoppingCart className="h-5 w-5 text-purple-400" />
               Shopping Cart
             </SheetTitle>
-            <SheetDescription className="text-slate-400">
+            <SheetDescription className="text-slate-300">
               You have {itemCount} {itemCount === 1 ? "item" : "items"} in your
               cart.
             </SheetDescription>

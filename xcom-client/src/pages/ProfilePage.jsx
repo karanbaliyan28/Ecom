@@ -1,26 +1,22 @@
 // src/pages/ProfilePage.js
 import React, { useState } from "react";
-import { useOutletContext } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ShoppingBag, Package } from "lucide-react";
+import { toast } from "sonner";
 import EmptyState from "../components/customer/EmptyState";
 // Import your components
-import { useProducts } from "../hooks/useProductsHooks";
+import useStore from "../store/useStore";
 import LoadingSpinner from "../components/admin/LoadingSpinner";
 import ProductCard from "../components/customer/ProductCard";
 import SearchFilter from "../components/customer/SearchFilter";
 
 function ProfilePage() {
-  // Product management remains here
+  // Get all data from Zustand store
   const {
     products,
     loading: productsLoading,
     error: productsError,
-  } = useProducts();
-
-  // Get cart/wishlist data and functions from the Layout via context
-  const {
     actionLoading,
     error: cartError,
     addToCart,
@@ -28,7 +24,7 @@ function ProfilePage() {
     removeFromWishlist,
     isInWishlist,
     clearError,
-  } = useOutletContext();
+  } = useStore();
 
   // Filter and search states
   const [searchTerm, setSearchTerm] = useState("");
@@ -49,17 +45,40 @@ function ProfilePage() {
   });
 
   const handleAddToCart = async (productId) => {
-    const result = await addToCart(productId);
-    if (result && !result.success) {
-      setTimeout(() => clearError(), 3000);
+    try {
+      const result = await addToCart(productId);
+      if (result && result.success) {
+        toast.success('Product added to cart!');
+      } else {
+        toast.error(result.error || 'Failed to add to cart');
+      }
+    } catch (err) {
+      console.error('Error adding to cart:', err);
+      toast.error('An unexpected error occurred');
     }
   };
 
   const handleToggleWishlist = async (productId) => {
-    if (isInWishlist(productId)) {
-      await removeFromWishlist(productId);
-    } else {
-      await addToWishlist(productId);
+    try {
+      let result;
+      if (isInWishlist(productId)) {
+        result = await removeFromWishlist(productId);
+        if (result && result.success) {
+          toast.success('Removed from wishlist');
+        } else {
+          toast.error(result.error || 'Failed to remove from wishlist');
+        }
+      } else {
+        result = await addToWishlist(productId);
+        if (result && result.success) {
+          toast.success('Added to wishlist!');
+        } else {
+          toast.error(result.error || 'Failed to add to wishlist');
+        }
+      }
+    } catch (err) {
+      console.error('Error toggling wishlist:', err);
+      toast.error('An unexpected error occurred');
     }
   };
 

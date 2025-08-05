@@ -42,10 +42,11 @@ const SearchFilter = ({
             </CardTitle>
             {hasActiveFilters && (
               <Button
-                variant="ghost"
-                size="sm"
-                onClick={onClearFilters}
-                className="text-slate-400 hover:text-white"
+              variant="outline"
+              size="sm"
+              onClick={onClearFilters}
+              className="text-slate-400 hover:text-white border-slate-500 hover:border-white"
+              icon={<X className="h-4 w-4 mr-1" />}
               >
                 <X className="h-4 w-4 mr-1" />
                 Clear

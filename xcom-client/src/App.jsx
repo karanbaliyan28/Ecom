@@ -17,8 +17,14 @@ import Layout from "./components/Layout/Layout";
 // A component to protect routes that require authentication
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem("token");
-  // This is a simple check. In a real app, you'd also want to verify the token's validity.
-  return token ? children : <Navigate to="/login" />;
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  
+  // Check if both token and user exist
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  return children;
 };
 
 function App() {

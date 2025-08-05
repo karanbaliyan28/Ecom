@@ -5,10 +5,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import useStore from "../store/useStore";
+
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const { setUser } = useStore();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -26,6 +29,8 @@ function LoginPage() {
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("currentUser", JSON.stringify(data.user));
+
+      setUser(data.user); // Set the user in Zustand store
 
       toast.success(`Welcome ${data.user.username}`, {
         description: "Redirecting to your dashboard...",
