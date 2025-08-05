@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import { cartAPI, wishlistAPI, checkoutAPI } from '../utils/cartWishlistApi';
-import { productsAPI } from '../utils/api';
+import { productsAPI, authAPI } from '../utils/api';
 
 const useStore = create()(
   devtools(
@@ -25,7 +25,50 @@ const useStore = create()(
 
         // Auth actions
         setUser: (user) => set({ user }),
-        logout: () => set({ user: null, cart: [], wishlist: [] }),
+        logout: () => {
+          // Clear localStorage
+          localStorage.removeItem('token');
+          localStorage.removeItem('currentUser');
+          // Clear store state
+          set({ user: null, cart: [], wishlist: [] });
+        },
+
+        // Login function
+        login: async (email, password) => {
+          try {
+            set({ actionLoading: true, error: '' });
+            const data = await authAPI.login(email, password);
+            
+            // Store token and user data
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('currentUser', JSON.stringify(data.user));
+            
+            // Update store state
+            set({ user: data.user });
+            
+            return { success: true, data };
+          } catch (err) {
+            set({ error: err.message });
+            return { success: false, error: err.message };
+          } finally {
+            set({ actionLoading: false });
+          }
+        },
+
+        // Signup function
+        signup: async (username, email, password, adminCode = '') => {
+          try {
+            set({ actionLoading: true, error: '' });
+            const data = await authAPI.signup(username, email, password, adminCode);
+            
+            return { success: true, data };
+          } catch (err) {
+            set({ error: err.message });
+            return { success: false, error: err.message };
+          } finally {
+            set({ actionLoading: false });
+          }
+        },
 
         // Products actions
         setProducts: (products) => set({ products }),

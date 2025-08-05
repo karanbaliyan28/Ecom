@@ -3,7 +3,6 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-
 const app = express();
 
 // Middleware
@@ -32,12 +31,12 @@ app.get('/', (req, res) => {
   res.send('XCom Backend is running!');
 });
 
-app.use('/auth', require('./routes/auth'));
-app.use('/products', require('./routes/products'));
-app.use('/cart', require('./routes/cart'));
-app.use('/wishlist', require('./routes/wishlist'));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/products', require('./routes/products'));
+app.use('/api/cart', require('./routes/cart'));
+app.use('/api/wishlist', require('./routes/wishlist'));
 
 
 // --- SERVER LISTENER ---
-const PORT =  9001;
+const PORT =  6001;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

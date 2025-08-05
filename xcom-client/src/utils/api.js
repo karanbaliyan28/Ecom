@@ -39,6 +39,29 @@ const handleResponse = async (response) => {
 
 // --- API MODULES ---
 
+// Authentication API
+export const authAPI = {
+  // Login user
+  login: async (email, password) => {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: createHeaders(false), // No auth needed for login
+      body: JSON.stringify({ email, password }),
+    });
+    return handleResponse(response);
+  },
+
+  // Register user
+  signup: async (username, email, password, adminCode = '') => {
+    const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method: 'POST',
+      headers: createHeaders(false), // No auth needed for signup
+      body: JSON.stringify({ username, email, password, adminCode }),
+    });
+    return handleResponse(response);
+  },
+};
+
 export const productsAPI = {
   // Get all products (public)
   getAll: async () => {

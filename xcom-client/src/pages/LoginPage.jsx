@@ -11,37 +11,24 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
-  const { setUser } = useStore();
+  const { login, actionLoading } = useStore();
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Login failed");
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("currentUser", JSON.stringify(data.user));
-
-      setUser(data.user); // Set the user in Zustand store
-
-      toast.success(`Welcome ${data.user.username}`, {
+    const result = await login(email, password);
+    
+    if (result.success) {
+      toast.success(`Welcome ${result.data.user.username}`, {
         description: "Redirecting to your dashboard...",
       });
 
       setTimeout(() => {
-        navigate(data.user.role === "admin" ? "/admin" : "/profile");
+        navigate(result.data.user.role === "admin" ? "/admin" : "/profile");
       }, 1200);
-    } catch (error) {
+    } else {
       toast.error("Login Failed", {
-        description: error.message,
+        description: result.error,
       });
     }
   };
@@ -56,7 +43,7 @@ function LoginPage() {
         backgroundPosition: "center",
       }}
     >
-      <Card className="w-full max-w-md bg-black/70 border border-green-500 text-white">
+      <Card className="w-full max-w-md bg-black/70 border border-purple-500 text-white">
         <CardHeader>
           <CardTitle className="text-2xl text-center font-mono">
             Login
@@ -73,7 +60,7 @@ function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="bg-black border-green-500 text-white"
+                className="bg-black border-purple-500 text-white"
               />
             </div>
 
@@ -86,20 +73,21 @@ function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="bg-black border-green-500 text-white"
+                className="bg-black border-purple-500 text-white"
               />
             </div>
 
             <Button
               type="submit"
-              className="bg-green-700 hover:bg-green-800 mt-2"
+              disabled={actionLoading}
+              className="bg-purple-700 hover:bg-purple-800 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Login
+              {actionLoading ? "Logging in..." : "Login"}
             </Button>
 
             <p className="text-center text-sm mt-4">
               Don't have an account?{" "}
-              <Link to="/signup" className="text-green-400 hover:underline">
+              <Link to="/signup" className="text-purple-400 hover:underline">
                 Sign Up
               </Link>
             </p>

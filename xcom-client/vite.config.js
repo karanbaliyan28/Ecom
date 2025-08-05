@@ -13,9 +13,9 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost:9001", // Your backend server
+        target: "http://localhost:6001",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ""), // This removes /api
+        secure: false
       },
     },
   },
